@@ -5,14 +5,24 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "migrate": "node database/migrate.js",
+    "migrate:status": "node database/migrate.js status",
+    "seed": "node database/seed.js"
   },
   "engines": {
     "node": ">=18"
   },
-  "keywords": ["node", "express", "postgresql", "booking", "concurrency"],
+  "keywords": [
+    "node",
+    "express",
+    "postgresql",
+    "booking",
+    "concurrency"
+  ],
   "license": "ISC",
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.2.3",
     "ejs": "^3.1.10",
