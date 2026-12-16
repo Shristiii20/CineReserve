@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+
+<main class="container">
+  <section class="hero">
+    <h1>Book your seat. <span>Beat the rush.</span></h1>
+    <p>A high-concurrency movie ticket booking platform with real-time seat availability.</p>
+    <a class="btn" href="/api/health">Check system status</a>
+  </section>
+
+  <section class="cards">
+    <article class="card">
+      <h3>🔒 No double booking</h3>
+      <p>Seats are reserved using PostgreSQL transactions and row-level locks.</p>
+    </article>
+    <article class="card">
+      <h3>⚡ Real-time updates</h3>
+      <p>Seat changes appear instantly on every screen (coming in V2.0).</p>
+    </article>
+    <article class="card">
+      <h3>💳 Safe payments</h3>
+      <p>Idempotent payment handling and automatic reconciliation (coming in V2.0).</p>
+    </article>
+  </section>
+</main>
+
+<%- include('partials/foot') %>

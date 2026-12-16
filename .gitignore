@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Secrets: never commit these
+.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Build / coverage output
+coverage/
+dist/
