@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+
+<main class="container narrow">
+  <section class="auth-card">
+    <h1>My account</h1>
+    <p class="muted">You are logged in.</p>
+
+    <dl class="details">
+      <dt>Name</dt>
+      <dd><%= currentUser.name %></dd>
+
+      <dt>Email</dt>
+      <dd><%= currentUser.email %></dd>
+
+      <dt>Role</dt>
+      <dd><span class="badge"><%= currentUser.role %></span></dd>
+
+      <dt>Email verified</dt>
+      <dd><%= currentUser.isEmailVerified ? 'Yes' : 'Not yet' %></dd>
+
+      <dt>Member since</dt>
+      <dd><%= new Date(currentUser.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) %></dd>
+    </dl>
+  </section>
+</main>
+
+<%- include('partials/foot') %>

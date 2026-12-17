@@ -29,7 +29,11 @@ function errorHandler(err, req, res, next) {
 
   // API clients get JSON, browsers get an HTML page.
   if (req.originalUrl.startsWith('/api')) {
-    return res.status(statusCode).json({ status: 'error', message });
+    const body = { status: 'error', message };
+    if (err.details) {
+      body.errors = err.details; // e.g. [{ field: 'email', message: '...' }]
+    }
+    return res.status(statusCode).json(body);
   }
 
   return res.status(statusCode).render('error', {

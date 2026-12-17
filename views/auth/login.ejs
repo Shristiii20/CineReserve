@@ -1,0 +1,26 @@
+<%- include('../partials/head') %>
+
+<main class="container narrow">
+  <section class="auth-card">
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to book your seats.</p>
+
+    <form method="post" action="/api/auth/login" data-auth-form data-redirect="<%= redirectTo %>" novalidate>
+      <div class="form-error" role="alert" hidden></div>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+      <p class="field-error" data-error-for="email"></p>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <p class="field-error" data-error-for="password"></p>
+
+      <button class="btn" type="submit">Log in</button>
+    </form>
+
+    <p class="muted">New here? <a href="/register<%= redirectTo !== '/' ? '?next=' + encodeURIComponent(redirectTo) : '' %>">Create an account</a></p>
+  </section>
+</main>
+
+<%- include('../partials/foot') %>

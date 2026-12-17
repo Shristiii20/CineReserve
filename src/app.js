@@ -10,7 +10,10 @@ const cookieParser = require('cookie-parser');
 
 const config = require('./config/environment');
 const healthRoutes = require('./routes/healthRoutes');
+const authRoutes = require('./routes/authRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const pageRoutes = require('./routes/pageRoutes');
+const { attachUser } = require('./middleware/authenticate');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -24,7 +27,6 @@ app.set('views', path.join(__dirname, '..', 'views'));
 app.use(
   helmet({
     contentSecurityPolicy: {
-      useDirectives: undefined,
       useDefaults: true,
       directives: {
         'default-src': ["'self'"],
@@ -53,8 +55,14 @@ app.use(cookieParser());
 // ---------- Static files (CSS, client JS, images) ----------
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
+// ---------- Identify the logged-in user (if any) ----------
+// Runs after static files so CSS/JS requests never trigger a database lookup.
+app.use(attachUser);
+
 // ---------- Routes ----------
 app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/', pageRoutes);
 
 // ---------- Error handling (must be LAST) ----------
