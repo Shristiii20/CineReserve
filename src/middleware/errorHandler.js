@@ -30,6 +30,9 @@ function errorHandler(err, req, res, next) {
   // API clients get JSON, browsers get an HTML page.
   if (req.originalUrl.startsWith('/api')) {
     const body = { status: 'error', message };
+    if (err.errorCode) {
+      body.code = err.errorCode; // e.g. 'TOKEN_EXPIRED'
+    }
     if (err.details) {
       body.errors = err.details; // e.g. [{ field: 'email', message: '...' }]
     }

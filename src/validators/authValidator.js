@@ -51,4 +51,11 @@ const loginSchema = z.object({
   ),
 });
 
-module.exports = { registerSchema, loginSchema };
+module.exports = {
+  asString,
+  nameField,
+  emailField,
+  newPasswordField,
+  registerSchema,
+  loginSchema,
+};

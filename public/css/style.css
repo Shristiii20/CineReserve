@@ -56,6 +56,8 @@ a { color: inherit; text-decoration: none; }
 /* ---------- Layout ---------- */
 .container { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 3rem 1.5rem; }
 .container.narrow { max-width: 480px; }
+.container.medium { max-width: 640px; }
+.stack { display: flex; flex-direction: column; gap: 1.5rem; }
 
 .hero { text-align: center; padding: 3rem 0; }
 .hero h1 { font-size: 2.8rem; margin-bottom: 1rem; }
@@ -88,6 +90,7 @@ a { color: inherit; text-decoration: none; }
 /* ---------- Auth forms ---------- */
 .auth-card { background: var(--card); padding: 2rem; border-radius: 12px; border: 1px solid var(--border); }
 .auth-card h1 { margin-bottom: 0.25rem; }
+.auth-card h2 { font-size: 1.15rem; margin-bottom: 0.25rem; }
 .auth-card form { margin: 1.5rem 0; display: flex; flex-direction: column; gap: 0.35rem; }
 .auth-card label { font-weight: 500; margin-top: 0.75rem; }
 .auth-card input {
@@ -101,20 +104,42 @@ a { color: inherit; text-decoration: none; }
 .auth-card input:focus { outline: 2px solid var(--primary); border-color: transparent; }
 .auth-card .btn { margin-top: 1.25rem; }
 .auth-card a { color: var(--secondary); }
+.auth-card p.muted { margin-top: 0.5rem; }
 
 .field-hint { color: var(--muted); font-size: 0.85rem; }
 .field-error { color: var(--danger); font-size: 0.85rem; min-height: 1.1rem; }
+
+.form-error,
+.form-success {
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  margin: 0.5rem 0;
+}
 .form-error {
   background: rgba(248, 113, 113, 0.12);
   border: 1px solid var(--danger);
   color: var(--danger);
-  padding: 0.7rem 0.9rem;
-  border-radius: 8px;
 }
-.form-error[hidden] { display: none; }
+.form-success {
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid var(--available);
+  color: var(--available);
+}
+.form-error[hidden],
+.form-success[hidden] { display: none; }
+
+.notice {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--secondary);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: rgba(251, 191, 36, 0.08);
+}
+.notice .btn { margin-top: 0.75rem; }
 
 /* ---------- Account page ---------- */
-.details { display: grid; grid-template-columns: max-content 1fr; gap: 0.6rem 1.5rem; margin-top: 1rem; }
+.details { display: grid; grid-template-columns: max-content 1fr; gap: 0.6rem 1.5rem; margin-top: 1.5rem; }
 .details dt { color: var(--muted); }
 .badge {
   display: inline-block;

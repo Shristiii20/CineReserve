@@ -5,6 +5,10 @@
     <h1>Welcome back</h1>
     <p class="muted">Log in to book your seats.</p>
 
+    <% if (locals.notice) { %>
+      <div class="form-success" role="status" style="margin-top: 1rem;"><%= notice %></div>
+    <% } %>
+
     <form method="post" action="/api/auth/login" data-auth-form data-redirect="<%= redirectTo %>" novalidate>
       <div class="form-error" role="alert" hidden></div>
 
@@ -19,6 +23,7 @@
       <button class="btn" type="submit">Log in</button>
     </form>
 
+    <p class="muted"><a href="/forgot-password">Forgot your password?</a></p>
     <p class="muted">New here? <a href="/register<%= redirectTo !== '/' ? '?next=' + encodeURIComponent(redirectTo) : '' %>">Create an account</a></p>
   </section>
 </main>

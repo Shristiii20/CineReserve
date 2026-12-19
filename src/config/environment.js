@@ -26,10 +26,22 @@ if (process.env.JWT_ACCESS_SECRET.length < 32) {
   process.exit(1);
 }
 
+const isProduction = process.env.NODE_ENV === 'production';
+
+// In production we must be able to send real emails with correct links.
+if (isProduction && (!process.env.SMTP_HOST || !process.env.APP_BASE_URL)) {
+  console.error('❌ SMTP_HOST and APP_BASE_URL are required when NODE_ENV=production.');
+  process.exit(1);
+}
+
+const port = parseInt(process.env.PORT, 10) || 3000;
+
 const config = Object.freeze({
   env: process.env.NODE_ENV || 'development',
-  isProduction: process.env.NODE_ENV === 'production',
-  port: parseInt(process.env.PORT, 10) || 3000,
+  isProduction,
+  port,
+  // Used to build links inside emails. No trailing slash.
+  appBaseUrl: (process.env.APP_BASE_URL || `http://localhost:${port}`).replace(/\/+$/, ''),
   db: {
     host: process.env.DB_HOST,
     port: parseInt(process.env.DB_PORT, 10),
@@ -39,10 +51,20 @@ const config = Object.freeze({
   },
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET,
-    accessExpiresInSeconds: parseInt(process.env.JWT_ACCESS_EXPIRES_IN_SECONDS, 10) || 3600,
+    accessExpiresInSeconds: parseInt(process.env.JWT_ACCESS_EXPIRES_IN_SECONDS, 10) || 900,
     issuer: 'cinereserve',
   },
+  refreshToken: {
+    expiresInDays: parseInt(process.env.REFRESH_TOKEN_EXPIRES_IN_DAYS, 10) || 7,
+  },
   bcryptRounds: parseInt(process.env.BCRYPT_ROUNDS, 10) || 12,
+  mail: {
+    from: process.env.MAIL_FROM || 'CineReserve <no-reply@cinereserve.test>',
+    host: process.env.SMTP_HOST || null, // null in development = use the Ethereal fake inbox
+    port: parseInt(process.env.SMTP_PORT, 10) || 587,
+    user: process.env.SMTP_USER || null,
+    pass: process.env.SMTP_PASS || null,
+  },
 });
 
 module.exports = config;

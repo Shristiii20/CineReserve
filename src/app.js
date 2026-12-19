@@ -11,6 +11,7 @@ const cookieParser = require('cookie-parser');
 const config = require('./config/environment');
 const healthRoutes = require('./routes/healthRoutes');
 const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const pageRoutes = require('./routes/pageRoutes');
 const { attachUser } = require('./middleware/authenticate');
@@ -24,6 +25,8 @@ app.set('views', path.join(__dirname, '..', 'views'));
 
 // ---------- Security headers ----------
 // CSP allows our own files plus Google Fonts and jsDelivr (Bootstrap CDN, used later).
+// Helmet also sets Referrer-Policy: no-referrer, which stops one-time tokens in URLs
+// (verify / reset links) from leaking to other sites.
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -62,6 +65,7 @@ app.use(attachUser);
 // ---------- Routes ----------
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/', pageRoutes);
 

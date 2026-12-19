@@ -22,4 +22,20 @@ function authorize(...allowedRoles) {
   };
 }
 
-module.exports = { authorize };
+// Use on routes that need a confirmed email address, such as booking and payment
+// (Step 5 onwards): router.post('/holds', authenticate, requireVerifiedEmail, handler)
+function requireVerifiedEmail(req, res, next) {
+  if (!req.user) {
+    return next(new AppError('Authentication required.', 401));
+  }
+
+  if (!req.user.isEmailVerified) {
+    return next(
+      new AppError('Please verify your email address to continue.', 403, null, 'EMAIL_NOT_VERIFIED')
+    );
+  }
+
+  return next();
+}
+
+module.exports = { authorize, requireVerifiedEmail };

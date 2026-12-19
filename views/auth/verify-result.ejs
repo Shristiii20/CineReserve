@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+
+<main class="container narrow">
+  <section class="auth-card">
+    <% if (success) { %>
+      <h1>You're all set ✅</h1>
+      <p class="muted"><%= message %></p>
+      <a class="btn" href="/account">Go to my account</a>
+    <% } else { %>
+      <h1>Verification failed</h1>
+      <p class="muted"><%= message %></p>
+      <p class="muted">Log in and use <strong>Resend verification email</strong> on your account page to get a fresh link.</p>
+      <a class="btn" href="/account">Go to my account</a>
+    <% } %>
+  </section>
+</main>
+
+<%- include('../partials/foot') %>

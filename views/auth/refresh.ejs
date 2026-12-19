@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+
+<main class="container narrow">
+  <section class="auth-card">
+    <h1>Refreshing your session…</h1>
+    <p class="muted">One moment, taking you back.</p>
+
+    <p id="refresh-fallback" class="muted" hidden>
+      We couldn't refresh your session.
+      <a href="/login?next=<%= encodeURIComponent(redirectTo) %>">Log in again</a>.
+    </p>
+
+    <!-- refresh.js reads the destination from here (inline scripts are blocked by our CSP) -->
+    <div id="refresh-root" data-redirect="<%= redirectTo %>" hidden></div>
+  </section>
+</main>
+
+<script src="/js/refresh.js"></script>
+<%- include('../partials/foot') %>
