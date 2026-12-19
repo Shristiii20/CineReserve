@@ -16,8 +16,9 @@
   <header class="navbar">
     <a href="/" class="brand">🎬 Cine<span>Reserve</span></a>
     <nav class="nav-links">
-      <a href="/">Home</a>
+      <a href="/movies">Movies</a>
       <% if (locals.currentUser) { %>
+        <a href="/watchlist">Watchlist</a>
         <a href="/account">Hi, <%= currentUser.name.split(' ')[0] %></a>
         <button type="button" id="logout-btn" class="link-button">Log out</button>
       <% } else { %>

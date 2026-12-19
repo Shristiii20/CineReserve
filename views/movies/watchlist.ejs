@@ -1,0 +1,17 @@
+<%- include('../partials/head') %>
+
+<main class="container">
+  <h1>My watchlist</h1>
+
+  <% if (movies.length > 0) { %>
+    <div class="movie-grid" style="margin-top: 1.5rem;">
+      <% movies.forEach(function (movie) { %>
+        <%- include('../partials/movie-card', { movie: movie }) %>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <p class="muted" style="margin-top: 1rem;">Your watchlist is empty. <a style="color: var(--secondary);" href="/movies">Browse movies</a> and tap "Add to watchlist".</p>
+  <% } %>
+</main>
+
+<%- include('../partials/foot') %>

@@ -4,7 +4,24 @@
   <section class="hero">
     <h1>Book your seat. <span>Beat the rush.</span></h1>
     <p>A high-concurrency movie ticket booking platform with real-time seat availability.</p>
-    <a class="btn" href="/api/health">Check system status</a>
+    <a class="btn" href="/movies">Browse movies</a>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2>Now showing</h2>
+      <a class="muted" href="/movies">See all →</a>
+    </div>
+
+    <% if (movies.length > 0) { %>
+      <div class="movie-grid">
+        <% movies.forEach(function (movie) { %>
+          <%- include('partials/movie-card', { movie: movie }) %>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="muted">No movies are showing right now. Check back soon!</p>
+    <% } %>
   </section>
 
   <section class="cards">

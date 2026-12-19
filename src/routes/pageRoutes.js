@@ -2,15 +2,21 @@
 
 const express = require('express');
 const { requirePageLogin } = require('../middleware/authenticate');
+const { validateQuery } = require('../middleware/validate');
+const { listMoviesSchema } = require('../validators/movieValidator');
 const accountController = require('../controllers/accountController');
+const movieController = require('../controllers/movieController');
 const { safeRedirectPath } = require('../utils/safeRedirect');
 
 const router = express.Router();
 
-// GET /
-router.get('/', (req, res) => {
-  res.render('home', { title: 'CineReserve | Book Your Seat' });
-});
+// ----- Catalogue -----
+router.get('/', movieController.homePage);
+router.get('/movies', validateQuery(listMoviesSchema), movieController.moviesPage);
+router.get('/movies/:id', movieController.movieDetailPage);
+router.get('/watchlist', requirePageLogin, movieController.watchlistPage);
+
+// ----- Auth pages -----
 
 // GET /login   (already logged in? go home)
 router.get('/login', (req, res) => {

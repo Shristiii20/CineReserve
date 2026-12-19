@@ -12,6 +12,8 @@ const config = require('./config/environment');
 const healthRoutes = require('./routes/healthRoutes');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
+const movieRoutes = require('./routes/movieRoutes');
+const watchlistRoutes = require('./routes/watchlistRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const pageRoutes = require('./routes/pageRoutes');
 const { attachUser } = require('./middleware/authenticate');
@@ -66,6 +68,8 @@ app.use(attachUser);
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/movies', movieRoutes);
+app.use('/api/watchlist', watchlistRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/', pageRoutes);
 

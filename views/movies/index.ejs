@@ -1,0 +1,82 @@
+<%- include('../partials/head') %>
+
+<main class="container">
+  <h1>Movies</h1>
+
+  <div class="tabs">
+    <a class="tab <%= applied.status === 'NOW_SHOWING' ? 'active' : '' %>" href="/movies?status=NOW_SHOWING">Now showing</a>
+    <a class="tab <%= applied.status === 'UPCOMING' ? 'active' : '' %>" href="/movies?status=UPCOMING">Upcoming</a>
+  </div>
+
+  <form class="filters" method="get" action="/movies">
+    <input type="hidden" name="status" value="<%= applied.status %>">
+
+    <input type="search" name="q" placeholder="Search by title" value="<%= applied.q || '' %>">
+
+    <select name="genre" aria-label="Genre">
+      <option value="">All genres</option>
+      <% options.genres.forEach(function (genre) { %>
+        <option value="<%= genre %>" <%= applied.genre === genre ? 'selected' : '' %>><%= genre %></option>
+      <% }) %>
+    </select>
+
+    <select name="language" aria-label="Language">
+      <option value="">All languages</option>
+      <% options.languages.forEach(function (language) { %>
+        <option value="<%= language %>" <%= applied.language === language ? 'selected' : '' %>><%= language %></option>
+      <% }) %>
+    </select>
+
+    <select name="city" aria-label="City">
+      <option value="">All cities</option>
+      <% options.cities.forEach(function (city) { %>
+        <option value="<%= city.name %>" <%= applied.city === city.name ? 'selected' : '' %>><%= city.name %></option>
+      <% }) %>
+    </select>
+
+    <select name="format" aria-label="Format">
+      <option value="">All formats</option>
+      <% options.formats.forEach(function (format) { %>
+        <option value="<%= format %>" <%= applied.format === format ? 'selected' : '' %>><%= format.replace('_', ' ') %></option>
+      <% }) %>
+    </select>
+
+    <input type="date" name="date" aria-label="Show date" value="<%= applied.date || '' %>">
+
+    <select name="sort" aria-label="Sort by">
+      <option value="release" <%= applied.sort === 'release' ? 'selected' : '' %>>Newest first</option>
+      <option value="soonest" <%= applied.sort === 'soonest' ? 'selected' : '' %>>Releasing soonest</option>
+      <option value="rating"  <%= applied.sort === 'rating'  ? 'selected' : '' %>>Top rated</option>
+      <option value="title"   <%= applied.sort === 'title'   ? 'selected' : '' %>>Title A to Z</option>
+    </select>
+
+    <button class="btn btn-small" type="submit">Apply</button>
+    <a class="btn-link small" href="/movies?status=<%= applied.status %>">Clear</a>
+  </form>
+
+  <p class="muted small"><%= pagination.total %> movie<%= pagination.total === 1 ? '' : 's' %> found</p>
+
+  <% if (movies.length > 0) { %>
+    <div class="movie-grid">
+      <% movies.forEach(function (movie) { %>
+        <%- include('../partials/movie-card', { movie: movie }) %>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <p class="muted" style="margin-top: 2rem;">No movies match your filters.</p>
+  <% } %>
+
+  <% if (pagination.totalPages > 1) { %>
+    <nav class="pagination" aria-label="Pagination">
+      <% if (pagination.page > 1) { %>
+        <a href="<%= pageUrl(pagination.page - 1) %>">← Previous</a>
+      <% } %>
+      <span class="muted">Page <%= pagination.page %> of <%= pagination.totalPages %></span>
+      <% if (pagination.page < pagination.totalPages) { %>
+        <a href="<%= pageUrl(pagination.page + 1) %>">Next →</a>
+      <% } %>
+    </nav>
+  <% } %>
+</main>
+
+<%- include('../partials/foot') %>

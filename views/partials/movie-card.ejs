@@ -1,0 +1,20 @@
+<a class="movie-card" href="/movies/<%= movie.id %>">
+  <% if (movie.posterUrl) { %>
+    <img class="poster" src="<%= movie.posterUrl %>" alt="Poster of <%= movie.title %>" loading="lazy">
+  <% } else { %>
+    <div class="poster poster-placeholder"><span><%= movie.title %></span></div>
+  <% } %>
+
+  <div class="movie-card-body">
+    <h3><%= movie.title %></h3>
+    <p class="muted small"><%= movie.genres.join(' · ') %></p>
+    <p class="small">
+      <span class="badge badge-outline"><%= movie.certification %></span>
+      <% if (movie.ratingCount > 0) { %>
+        <span class="rating">★ <%= movie.ratingAvg.toFixed(1) %></span>
+      <% } else { %>
+        <span class="muted">No ratings yet</span>
+      <% } %>
+    </p>
+  </div>
+</a>
