@@ -1,0 +1,56 @@
+/* Styles used only on admin pages (loaded through the `extraCss` option in head.ejs). */
+
+.table-wrap { overflow-x: auto; margin-top: 1rem; }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.table th,
+.table td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+.table th { color: var(--muted); font-weight: 500; white-space: nowrap; }
+.table tr:last-child td { border-bottom: none; }
+.table a:hover { color: var(--secondary); }
+.actions-cell { white-space: nowrap; }
+.actions-cell > * + * { margin-left: 0.9rem; }
+.actions-cell .link-button { color: var(--secondary); }
+.actions-cell .link-button.danger { color: var(--danger); }
+
+.pill {
+  display: inline-block;
+  padding: 0.1rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pill-now_showing,
+.pill-approved { color: var(--available); border-color: var(--available); }
+.pill-upcoming,
+.pill-pending { color: var(--secondary); border-color: var(--secondary); }
+.pill-rejected { color: var(--danger); border-color: var(--danger); }
+
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+.stat .value { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 600; }
+.stat .label { color: var(--muted); font-size: 0.9rem; }
+.stat.highlight { border-color: var(--secondary); }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
+.form-grid .full { grid-column: 1 / -1; }
+.panel textarea { resize: vertical; }
+
+.check-grid { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 0.4rem; }
+.check-grid label { display: flex; align-items: center; gap: 0.4rem; margin-top: 0; font-weight: 400; }
+.check-grid input { width: auto; }
+
+.poster-edit { display: flex; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap; }
+.poster-edit .poster { width: 140px; border-radius: 8px; }
+.poster-edit form { flex: 1; min-width: 220px; }
+
+@media (max-width: 720px) {
+  .form-grid { grid-template-columns: 1fr; }
+}

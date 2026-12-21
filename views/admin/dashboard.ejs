@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+
+<main class="container">
+  <h1>Admin</h1>
+  <p class="muted">Signed in as <%= currentUser.name %>.</p>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="value"><%= overview.movies.nowShowing %></div><div class="label">Movies now showing</div></div>
+    <div class="stat"><div class="value"><%= overview.movies.upcoming %></div><div class="label">Upcoming movies</div></div>
+    <div class="stat"><div class="value"><%= overview.movies.archived %></div><div class="label">Archived movies</div></div>
+    <div class="stat <%= overview.theatres.pending > 0 ? 'highlight' : '' %>">
+      <div class="value"><%= overview.theatres.pending %></div><div class="label">Theatres awaiting approval</div>
+    </div>
+    <div class="stat"><div class="value"><%= overview.theatres.approved %></div><div class="label">Approved theatres</div></div>
+    <div class="stat"><div class="value"><%= overview.users %></div><div class="label">Registered users</div></div>
+  </div>
+
+  <div class="actions">
+    <a class="btn" href="/admin/movies">Manage movies</a>
+    <a class="btn btn-outline" href="/admin/movies/new">＋ Add movie</a>
+    <a class="btn btn-outline" href="/admin/theatres">Theatre approvals</a>
+  </div>
+</main>
+
+<%- include('../partials/foot') %>

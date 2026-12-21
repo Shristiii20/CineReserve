@@ -1,0 +1,139 @@
+<%- include('../partials/head') %>
+
+<main class="container medium stack">
+  <div>
+    <h1><%= movie ? 'Edit movie' : 'Add movie' %></h1>
+    <p><a class="muted" href="/admin/movies">← Back to movies</a></p>
+  </div>
+
+  <% if (created) { %>
+    <div class="form-success">Movie created. You can now upload a poster below.</div>
+  <% } %>
+
+  <!-- ===== Main details ===== -->
+  <section class="panel">
+    <form id="movie-form"
+          data-mode="<%= movie ? 'edit' : 'create' %>"
+          data-movie-id="<%= movie ? movie.id : '' %>" novalidate>
+      <div class="form-success" role="status" hidden></div>
+      <div class="form-error" role="alert" hidden></div>
+
+      <div class="form-grid">
+        <div class="full">
+          <label for="title">Title</label>
+          <input type="text" id="title" name="title" maxlength="200" value="<%= movie ? movie.title : '' %>" required>
+          <p class="field-error" data-error-for="title"></p>
+        </div>
+
+        <div class="full">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="4" maxlength="2000"><%= movie ? (movie.description || '') : '' %></textarea>
+          <p class="field-error" data-error-for="description"></p>
+        </div>
+
+        <div>
+          <label for="durationMinutes">Duration (minutes)</label>
+          <input type="number" id="durationMinutes" name="durationMinutes" min="1" max="600" value="<%= movie ? movie.durationMinutes : '' %>" required>
+          <p class="field-error" data-error-for="durationMinutes"></p>
+        </div>
+
+        <div>
+          <label for="releaseDate">Release date</label>
+          <input type="date" id="releaseDate" name="releaseDate" value="<%= movie ? movie.releaseDate : '' %>" required>
+          <p class="field-error" data-error-for="releaseDate"></p>
+        </div>
+
+        <div>
+          <label for="certification">Certification</label>
+          <select id="certification" name="certification">
+            <% ['U', 'UA', 'A', 'S'].forEach(function (cert) { %>
+              <option value="<%= cert %>" <%= (movie ? movie.certification : 'UA') === cert ? 'selected' : '' %>><%= cert %></option>
+            <% }) %>
+          </select>
+          <p class="field-error" data-error-for="certification"></p>
+        </div>
+
+        <div>
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            <% var statuses = movie ? ['UPCOMING', 'NOW_SHOWING', 'ARCHIVED'] : ['UPCOMING', 'NOW_SHOWING']; %>
+            <% statuses.forEach(function (s) { %>
+              <option value="<%= s %>" <%= (movie ? movie.status : 'UPCOMING') === s ? 'selected' : '' %>><%= s.replace('_', ' ') %></option>
+            <% }) %>
+          </select>
+          <p class="field-error" data-error-for="status"></p>
+        </div>
+
+        <div class="full">
+          <label for="posterUrl">Poster URL (https:// link, or use the upload below)</label>
+          <input type="text" id="posterUrl" name="posterUrl" maxlength="500" value="<%= movie ? (movie.posterUrl || '') : '' %>">
+          <p class="field-error" data-error-for="posterUrl"></p>
+        </div>
+
+        <div class="full">
+          <label for="trailerUrl">Trailer URL (https://)</label>
+          <input type="text" id="trailerUrl" name="trailerUrl" maxlength="500" value="<%= movie ? (movie.trailerUrl || '') : '' %>">
+          <p class="field-error" data-error-for="trailerUrl"></p>
+        </div>
+
+        <div class="full">
+          <label>Genres</label>
+          <div class="check-grid">
+            <% options.genres.forEach(function (genre) { %>
+              <label><input type="checkbox" name="genres" value="<%= genre %>" <%= movie && movie.genres.includes(genre) ? 'checked' : '' %>> <%= genre %></label>
+            <% }) %>
+          </div>
+          <p class="field-error" data-error-for="genres"></p>
+        </div>
+
+        <div class="full">
+          <label>Languages</label>
+          <div class="check-grid">
+            <% options.languages.forEach(function (language) { %>
+              <label><input type="checkbox" name="languages" value="<%= language %>" <%= movie && movie.languages.includes(language) ? 'checked' : '' %>> <%= language %></label>
+            <% }) %>
+          </div>
+          <p class="field-error" data-error-for="languages"></p>
+        </div>
+
+        <div class="full">
+          <label for="castCrew">Cast and crew (one per line: Name | Role)</label>
+          <textarea id="castCrew" name="castCrew" rows="4" placeholder="Aarav Mehta | Director&#10;Ritika Sen | Actor"><%= movie && Array.isArray(movie.castCrew) ? movie.castCrew.map(function (p) { return p.name + ' | ' + p.role; }).join('\n') : '' %></textarea>
+          <p class="field-error" data-error-for="castCrew"></p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit"><%= movie ? 'Save changes' : 'Create movie' %></button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== Poster upload (only once the movie exists) ===== -->
+  <% if (movie) { %>
+    <section class="panel">
+      <h2>Poster</h2>
+      <div class="poster-edit">
+        <div>
+          <img id="poster-preview" class="poster" alt="Current poster" src="<%= movie.posterUrl || '' %>" <%= movie.posterUrl ? '' : 'hidden' %>>
+          <div id="poster-placeholder" class="poster poster-placeholder" <%= movie.posterUrl ? 'hidden' : '' %>><span>No poster</span></div>
+        </div>
+
+        <form id="poster-form" data-movie-id="<%= movie.id %>" novalidate>
+          <div class="form-success" role="status" hidden></div>
+          <div class="form-error" role="alert" hidden></div>
+
+          <label for="poster-file">Upload an image (JPEG, PNG or WebP, up to 2 MB)</label>
+          <input type="file" id="poster-file" name="poster" accept="image/jpeg,image/png,image/webp">
+
+          <div class="actions">
+            <button class="btn btn-small" type="submit">Upload poster</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  <% } %>
+</main>
+
+<script src="/js/admin.js" defer></script>
+<%- include('../partials/foot') %>

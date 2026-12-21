@@ -1,0 +1,75 @@
+<%- include('../partials/head') %>
+
+<main class="container">
+  <div class="section-header">
+    <h1>Manage movies</h1>
+    <a class="btn btn-small" href="/admin/movies/new">＋ Add movie</a>
+  </div>
+  <p><a class="muted" href="/admin">← Admin home</a></p>
+
+  <div class="form-error" id="admin-message" role="alert" hidden></div>
+
+  <form class="filters" method="get" action="/admin/movies" style="margin-top: 1rem;">
+    <select name="status" aria-label="Status">
+      <option value="">All statuses</option>
+      <option value="NOW_SHOWING" <%= applied.status === 'NOW_SHOWING' ? 'selected' : '' %>>Now showing</option>
+      <option value="UPCOMING"    <%= applied.status === 'UPCOMING'    ? 'selected' : '' %>>Upcoming</option>
+      <option value="ARCHIVED"    <%= applied.status === 'ARCHIVED'    ? 'selected' : '' %>>Archived</option>
+    </select>
+    <input type="search" name="q" placeholder="Search by title" value="<%= applied.q || '' %>">
+    <button class="btn btn-small" type="submit">Apply</button>
+    <a class="btn-link small" href="/admin/movies">Clear</a>
+  </form>
+
+  <p class="muted small"><%= pagination.total %> movie<%= pagination.total === 1 ? '' : 's' %></p>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Title</th><th>Status</th><th>Release</th><th>Cert.</th>
+          <th>Upcoming shows</th><th>Ratings</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% movies.forEach(function (movie) { %>
+          <tr>
+            <td class="mono"><%= movie.id %></td>
+            <td><a href="/movies/<%= movie.id %>"><%= movie.title %></a></td>
+            <td><span class="pill pill-<%= movie.status.toLowerCase() %>"><%= movie.status.replace('_', ' ') %></span></td>
+            <td class="mono"><%= movie.releaseDate %></td>
+            <td><%= movie.certification %></td>
+            <td class="mono"><%= movie.upcomingShows %></td>
+            <td class="mono"><%= movie.ratingCount %></td>
+            <td class="actions-cell">
+              <a href="/admin/movies/<%= movie.id %>/edit">Edit</a>
+              <% if (movie.status !== 'ARCHIVED') { %>
+                <button type="button" class="link-button danger js-movie-status"
+                        data-id="<%= movie.id %>" data-status="ARCHIVED" data-title="<%= movie.title %>">Archive</button>
+              <% } else { %>
+                <button type="button" class="link-button js-movie-status"
+                        data-id="<%= movie.id %>" data-status="RESTORE" data-release="<%= movie.releaseDate %>"
+                        data-title="<%= movie.title %>">Restore</button>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (movies.length === 0) { %>
+    <p class="muted" style="margin-top: 1rem;">No movies match.</p>
+  <% } %>
+
+  <% if (pagination.totalPages > 1) { %>
+    <nav class="pagination" aria-label="Pagination">
+      <% if (pagination.page > 1) { %><a href="<%= pageUrl(pagination.page - 1) %>">← Previous</a><% } %>
+      <span class="muted">Page <%= pagination.page %> of <%= pagination.totalPages %></span>
+      <% if (pagination.page < pagination.totalPages) { %><a href="<%= pageUrl(pagination.page + 1) %>">Next →</a><% } %>
+    </nav>
+  <% } %>
+</main>
+
+<script src="/js/admin.js" defer></script>
+<%- include('../partials/foot') %>

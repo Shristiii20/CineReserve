@@ -4,6 +4,9 @@ node_modules/
 # Secrets: never commit these
 .env
 
+# User uploads (posters)
+public/uploads/
+
 # Logs
 *.log
 npm-debug.log*

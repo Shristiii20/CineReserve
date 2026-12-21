@@ -1,0 +1,67 @@
+<%- include('../partials/head') %>
+
+<main class="container">
+  <h1>Theatre approvals</h1>
+  <p><a class="muted" href="/admin">← Admin home</a></p>
+
+  <div class="form-error" id="admin-message" role="alert" hidden></div>
+
+  <form class="filters" method="get" action="/admin/theatres" style="margin-top: 1rem;">
+    <select name="status" aria-label="Status">
+      <option value="">All</option>
+      <option value="PENDING"  <%= applied.status === 'PENDING'  ? 'selected' : '' %>>Pending</option>
+      <option value="APPROVED" <%= applied.status === 'APPROVED' ? 'selected' : '' %>>Approved</option>
+      <option value="REJECTED" <%= applied.status === 'REJECTED' ? 'selected' : '' %>>Rejected</option>
+    </select>
+    <button class="btn btn-small" type="submit">Apply</button>
+    <a class="btn-link small" href="/admin/theatres">Clear</a>
+  </form>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>ID</th><th>Theatre</th><th>City</th><th>Owner</th><th>Screens</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <% theatres.forEach(function (theatre) { %>
+          <tr>
+            <td class="mono"><%= theatre.id %></td>
+            <td>
+              <strong><%= theatre.name %></strong><br>
+              <span class="muted small"><%= theatre.address %></span>
+            </td>
+            <td><%= theatre.city %>, <%= theatre.state %></td>
+            <td><%= theatre.owner.name %><br><span class="muted small"><%= theatre.owner.email %></span></td>
+            <td class="mono"><%= theatre.screenCount %></td>
+            <td><span class="pill pill-<%= theatre.approvalStatus.toLowerCase() %>"><%= theatre.approvalStatus %></span></td>
+            <td class="actions-cell">
+              <% if (theatre.approvalStatus !== 'APPROVED') { %>
+                <button type="button" class="link-button js-theatre-action"
+                        data-id="<%= theatre.id %>" data-action="approve">Approve</button>
+              <% } %>
+              <% if (theatre.approvalStatus !== 'REJECTED') { %>
+                <button type="button" class="link-button danger js-theatre-action"
+                        data-id="<%= theatre.id %>" data-action="reject" data-name="<%= theatre.name %>">Reject</button>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (theatres.length === 0) { %>
+    <p class="muted" style="margin-top: 1rem;">No theatres match.</p>
+  <% } %>
+
+  <% if (pagination.totalPages > 1) { %>
+    <nav class="pagination" aria-label="Pagination">
+      <% if (pagination.page > 1) { %><a href="<%= pageUrl(pagination.page - 1) %>">← Previous</a><% } %>
+      <span class="muted">Page <%= pagination.page %> of <%= pagination.totalPages %></span>
+      <% if (pagination.page < pagination.totalPages) { %><a href="<%= pageUrl(pagination.page + 1) %>">Next →</a><% } %>
+    </nav>
+  <% } %>
+</main>
+
+<script src="/js/admin.js" defer></script>
+<%- include('../partials/foot') %>

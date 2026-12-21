@@ -2,10 +2,13 @@
 
 const express = require('express');
 const { requirePageLogin } = require('../middleware/authenticate');
+const { authorize } = require('../middleware/authorize');
 const { validateQuery } = require('../middleware/validate');
 const { listMoviesSchema } = require('../validators/movieValidator');
+const { adminListMoviesSchema, adminListTheatresSchema } = require('../validators/adminValidator');
 const accountController = require('../controllers/accountController');
 const movieController = require('../controllers/movieController');
+const adminController = require('../controllers/adminController');
 const { safeRedirectPath } = require('../utils/safeRedirect');
 
 const router = express.Router();
@@ -15,6 +18,16 @@ router.get('/', movieController.homePage);
 router.get('/movies', validateQuery(listMoviesSchema), movieController.moviesPage);
 router.get('/movies/:id', movieController.movieDetailPage);
 router.get('/watchlist', requirePageLogin, movieController.watchlistPage);
+
+// ----- Admin pages -----
+// Not logged in -> redirected to /login. Logged in but not an admin -> 403 error page.
+const adminOnly = [requirePageLogin, authorize('ADMIN')];
+
+router.get('/admin', ...adminOnly, adminController.dashboardPage);
+router.get('/admin/movies', ...adminOnly, validateQuery(adminListMoviesSchema), adminController.moviesPage);
+router.get('/admin/movies/new', ...adminOnly, adminController.newMoviePage);
+router.get('/admin/movies/:id/edit', ...adminOnly, adminController.editMoviePage);
+router.get('/admin/theatres', ...adminOnly, validateQuery(adminListTheatresSchema), adminController.theatresPage);
 
 // ----- Auth pages -----
 

@@ -11,6 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/css/style.css">
+  <% if (locals.extraCss) { %>
+    <link rel="stylesheet" href="<%= extraCss %>">
+  <% } %>
 </head>
 <body>
   <header class="navbar">
@@ -19,6 +22,9 @@
       <a href="/movies">Movies</a>
       <% if (locals.currentUser) { %>
         <a href="/watchlist">Watchlist</a>
+        <% if (currentUser.role === 'ADMIN') { %>
+          <a href="/admin">Admin</a>
+        <% } %>
         <a href="/account">Hi, <%= currentUser.name.split(' ')[0] %></a>
         <button type="button" id="logout-btn" class="link-button">Log out</button>
       <% } else { %>
