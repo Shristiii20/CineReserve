@@ -1,0 +1,81 @@
+<%- include('../partials/head') %>
+
+<main class="container medium stack">
+  <div>
+    <h1><%= theatre ? 'Edit theatre' : 'Register a theatre' %></h1>
+    <p><a class="muted" href="<%= theatre ? '/owner/theatres/' + theatre.id : '/owner' %>">← Back</a></p>
+  </div>
+
+  <% if (!theatre) { %>
+    <div class="notice">
+      New theatres start as <strong>PENDING</strong> until an administrator approves them. You can prepare screens and
+      seat layouts right away; shows can be scheduled once the theatre is approved.
+    </div>
+  <% } %>
+
+  <section class="panel">
+    <form id="theatre-form"
+          data-mode="<%= theatre ? 'edit' : 'create' %>"
+          data-theatre-id="<%= theatre ? theatre.id : '' %>" novalidate>
+      <div class="form-success" role="status" hidden></div>
+      <div class="form-error" role="alert" hidden></div>
+
+      <div class="form-grid">
+        <div class="full">
+          <label for="name">Theatre name</label>
+          <input type="text" id="name" name="name" maxlength="150" value="<%= theatre ? theatre.name : '' %>" required>
+          <p class="field-error" data-error-for="name"></p>
+        </div>
+
+        <div class="full">
+          <label for="cityId">City</label>
+          <% if (theatre) { %>
+            <input type="text" value="<%= theatre.city %>, <%= theatre.state %>" disabled>
+            <p class="field-hint">The city can't be changed after registration.</p>
+          <% } else { %>
+            <select id="cityId" name="cityId">
+              <option value="">Choose a city…</option>
+              <% cities.forEach(function (city) { %>
+                <option value="<%= city.id %>"><%= city.name %>, <%= city.state %></option>
+              <% }) %>
+            </select>
+            <p class="field-error" data-error-for="cityId"></p>
+          <% } %>
+        </div>
+
+        <div class="full">
+          <label for="address">Address</label>
+          <input type="text" id="address" name="address" maxlength="300" value="<%= theatre ? theatre.address : '' %>" required>
+          <p class="field-error" data-error-for="address"></p>
+        </div>
+
+        <div class="full">
+          <label for="amenities">Amenities (comma separated)</label>
+          <input type="text" id="amenities" name="amenities" placeholder="Parking, Food Court, Wheelchair Access"
+                 value="<%= theatre ? theatre.amenities.join(', ') : '' %>">
+          <p class="field-error" data-error-for="amenities"></p>
+        </div>
+
+        <div>
+          <label for="opensAt">Opens at</label>
+          <input type="time" id="opensAt" name="opensAt" value="<%= theatre ? theatre.opensAt : '09:00' %>" required>
+          <p class="field-error" data-error-for="opensAt"></p>
+        </div>
+
+        <div>
+          <label for="closesAt">Closes at</label>
+          <input type="time" id="closesAt" name="closesAt" value="<%= theatre ? theatre.closesAt : '23:59' %>" required>
+          <p class="field-error" data-error-for="closesAt"></p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit"><%= theatre ? 'Save changes' : 'Register theatre' %></button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<script src="/js/seat-map.js"></script>
+<script src="/js/owner.js"></script>
+<%- include('../partials/foot') %>

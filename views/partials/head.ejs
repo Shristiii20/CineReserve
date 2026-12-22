@@ -11,9 +11,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/css/style.css">
-  <% if (locals.extraCss) { %>
-    <link rel="stylesheet" href="<%= extraCss %>">
-  <% } %>
+  <%
+    // A page may ask for one extra stylesheet (string) or several (array).
+    var extraStyles = [];
+    if (locals.extraCss) {
+      extraStyles = Array.isArray(extraCss) ? extraCss : [extraCss];
+    }
+  %>
+  <% extraStyles.forEach(function (href) { %>
+    <link rel="stylesheet" href="<%= href %>">
+  <% }) %>
+
+  <!-- Loaded in the head so window.CineReserve.apiFetch exists before ANY page script runs. -->
+  <script src="/js/api.js"></script>
 </head>
 <body>
   <header class="navbar">
@@ -22,6 +32,9 @@
       <a href="/movies">Movies</a>
       <% if (locals.currentUser) { %>
         <a href="/watchlist">Watchlist</a>
+        <% if (currentUser.role === 'THEATRE_OWNER') { %>
+          <a href="/owner">My theatres</a>
+        <% } %>
         <% if (currentUser.role === 'ADMIN') { %>
           <a href="/admin">Admin</a>
         <% } %>

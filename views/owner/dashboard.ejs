@@ -1,0 +1,34 @@
+<%- include('../partials/head') %>
+
+<main class="container">
+  <div class="section-header">
+    <h1>My theatres</h1>
+    <a class="btn btn-small" href="/owner/theatres/new">＋ Register theatre</a>
+  </div>
+
+  <% if (theatres.length === 0) { %>
+    <p class="muted">You haven't registered a theatre yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Theatre</th><th>City</th><th>Status</th><th>Screens</th><th>Seats</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% theatres.forEach(function (theatre) { %>
+            <tr>
+              <td><strong><%= theatre.name %></strong><br><span class="muted small"><%= theatre.address %></span></td>
+              <td><%= theatre.city %>, <%= theatre.state %></td>
+              <td><span class="pill pill-<%= theatre.approvalStatus.toLowerCase() %>"><%= theatre.approvalStatus %></span></td>
+              <td class="mono"><%= theatre.screenCount %></td>
+              <td class="mono"><%= theatre.totalSeats %></td>
+              <td class="actions-cell"><a href="/owner/theatres/<%= theatre.id %>">Manage</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</main>
+
+<%- include('../partials/foot') %>

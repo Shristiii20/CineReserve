@@ -1,0 +1,77 @@
+<%- include('../partials/head') %>
+
+<main class="container stack">
+  <div>
+    <p><a class="muted" href="/owner">← My theatres</a></p>
+    <div class="section-header">
+      <h1><%= theatre.name %></h1>
+      <a class="btn btn-outline btn-small" href="/owner/theatres/<%= theatre.id %>/edit">Edit details</a>
+    </div>
+  </div>
+
+  <% if (created) { %>
+    <div class="form-success">Theatre registered. Add a screen below to build its seat layout.</div>
+  <% } %>
+
+  <% if (theatre.approvalStatus === 'PENDING') { %>
+    <div class="notice">
+      <strong>Awaiting administrator approval.</strong> You can prepare screens and seat layouts now. Customers won't see
+      this theatre, and shows can't be scheduled, until it is approved.
+    </div>
+  <% } else if (theatre.approvalStatus === 'REJECTED') { %>
+    <div class="form-error">This theatre was not approved. Check your notifications, fix any issues, and contact an administrator.</div>
+  <% } %>
+
+  <section class="panel">
+    <dl class="details" style="margin-top: 0;">
+      <dt>Status</dt>
+      <dd><span class="pill pill-<%= theatre.approvalStatus.toLowerCase() %>"><%= theatre.approvalStatus %></span></dd>
+
+      <dt>City</dt>
+      <dd><%= theatre.city %>, <%= theatre.state %></dd>
+
+      <dt>Address</dt>
+      <dd><%= theatre.address %></dd>
+
+      <dt>Hours</dt>
+      <dd class="mono"><%= theatre.opensAt %> to <%= theatre.closesAt %></dd>
+
+      <dt>Amenities</dt>
+      <dd><%= theatre.amenities.length > 0 ? theatre.amenities.join(' · ') : 'None listed' %></dd>
+    </dl>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <h2>Screens</h2>
+      <a class="btn btn-small" href="/owner/theatres/<%= theatre.id %>/screens/new">＋ Add screen</a>
+    </div>
+
+    <% if (theatre.screens.length === 0) { %>
+      <p class="muted">No screens yet.</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Screen</th><th>Format</th><th>Seats</th><th>Cleaning</th><th>Upcoming shows</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            <% theatre.screens.forEach(function (screen) { %>
+              <tr>
+                <td><strong><%= screen.name %></strong></td>
+                <td><%= screen.format.replace('_', ' ') %></td>
+                <td class="mono"><%= screen.capacity %></td>
+                <td class="mono"><%= screen.cleaningMinutes %> min</td>
+                <td class="mono"><%= screen.upcomingShows %></td>
+                <td><span class="pill <%= screen.isActive ? 'pill-approved' : 'pill-rejected' %>"><%= screen.isActive ? 'ACTIVE' : 'INACTIVE' %></span></td>
+                <td class="actions-cell"><a href="/owner/screens/<%= screen.id %>">Open</a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</main>
+
+<%- include('../partials/foot') %>

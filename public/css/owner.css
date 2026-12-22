@@ -1,0 +1,73 @@
+/* Seat map and owner-page styles (loaded together with admin.css through `extraCss`). */
+
+.seat-map {
+  overflow-x: auto;
+  padding: 1.25rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.screen-bar {
+  max-width: 70%;
+  margin: 0 auto 1.25rem;
+  padding-bottom: 0.35rem;
+  text-align: center;
+  letter-spacing: 0.4em;
+  font-size: 0.75rem;
+  color: var(--muted);
+  border-bottom: 3px solid var(--primary);
+}
+
+.seat-row {
+  display: grid;
+  gap: 0.25rem;
+  align-items: center;
+  width: max-content;
+  margin: 0 auto 0.25rem;
+}
+
+.row-label {
+  grid-column: 1;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.seat {
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px 6px 3px 3px;
+  background: #52525b;
+  color: #fff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.seat:disabled { cursor: default; opacity: 1; }
+.seat:not(:disabled):hover { filter: brightness(1.25); }
+
+/* Category colours (these are layout colours, not booking-state colours) */
+.cat-classic    { background: #3b82f6; }
+.cat-premium    { background: #8b5cf6; }
+.cat-executive  { background: #d97706; }
+.cat-recliner   { background: #e11d48; }
+.cat-unassigned { background: transparent; border: 1px dashed var(--muted); color: var(--muted); }
+
+.seat.disabled { background: #3f3f46; color: #71717a; text-decoration: line-through; }
+.seat.accessible { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.seat.changed { box-shadow: 0 0 0 2px var(--secondary); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0.75rem 0; font-size: 0.85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.swatch { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; background: #52525b; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0.75rem 0 1rem; }
+.tools label { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0; font-weight: 400; }
+.tools input { width: auto; }
+
+.block-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.block-row select { flex: 1; }
+.block-row input { width: 5.5rem; }

@@ -9,6 +9,7 @@ const { adminListMoviesSchema, adminListTheatresSchema } = require('../validator
 const accountController = require('../controllers/accountController');
 const movieController = require('../controllers/movieController');
 const adminController = require('../controllers/adminController');
+const ownerController = require('../controllers/ownerController');
 const { safeRedirectPath } = require('../utils/safeRedirect');
 
 const router = express.Router();
@@ -28,6 +29,16 @@ router.get('/admin/movies', ...adminOnly, validateQuery(adminListMoviesSchema), 
 router.get('/admin/movies/new', ...adminOnly, adminController.newMoviePage);
 router.get('/admin/movies/:id/edit', ...adminOnly, adminController.editMoviePage);
 router.get('/admin/theatres', ...adminOnly, validateQuery(adminListTheatresSchema), adminController.theatresPage);
+
+// ----- Theatre owner pages -----
+const ownerOnly = [requirePageLogin, authorize('THEATRE_OWNER')];
+
+router.get('/owner', ...ownerOnly, ownerController.dashboardPage);
+router.get('/owner/theatres/new', ...ownerOnly, ownerController.newTheatrePage);
+router.get('/owner/theatres/:id', ...ownerOnly, ownerController.theatrePage);
+router.get('/owner/theatres/:id/edit', ...ownerOnly, ownerController.editTheatrePage);
+router.get('/owner/theatres/:id/screens/new', ...ownerOnly, ownerController.newScreenPage);
+router.get('/owner/screens/:id', ...ownerOnly, ownerController.screenPage);
 
 // ----- Auth pages -----
 
