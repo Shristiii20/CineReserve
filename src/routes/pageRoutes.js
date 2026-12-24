@@ -6,6 +6,7 @@ const { authorize } = require('../middleware/authorize');
 const { validateQuery } = require('../middleware/validate');
 const { listMoviesSchema } = require('../validators/movieValidator');
 const { adminListMoviesSchema, adminListTheatresSchema } = require('../validators/adminValidator');
+const { scheduleQuerySchema } = require('../validators/showValidator');
 const accountController = require('../controllers/accountController');
 const movieController = require('../controllers/movieController');
 const adminController = require('../controllers/adminController');
@@ -38,6 +39,7 @@ router.get('/owner/theatres/new', ...ownerOnly, ownerController.newTheatrePage);
 router.get('/owner/theatres/:id', ...ownerOnly, ownerController.theatrePage);
 router.get('/owner/theatres/:id/edit', ...ownerOnly, ownerController.editTheatrePage);
 router.get('/owner/theatres/:id/screens/new', ...ownerOnly, ownerController.newScreenPage);
+router.get('/owner/theatres/:id/schedule', ...ownerOnly, validateQuery(scheduleQuerySchema), ownerController.schedulePage);
 router.get('/owner/screens/:id', ...ownerOnly, ownerController.screenPage);
 
 // ----- Auth pages -----

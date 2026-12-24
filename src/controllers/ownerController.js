@@ -3,13 +3,15 @@
 
 const ownerTheatreService = require('../services/ownerTheatreService');
 const screenService = require('../services/screenService');
+const scheduleService = require('../services/scheduleService');
 const { parseIdParam } = require('../utils/params');
+const { addDays, formatIstTime } = require('../utils/dates');
 
 const contextOf = (req) => ({ ip: req.ip });
 const OWNER_CSS = ['/css/admin.css', '/css/owner.css']; // tables/forms from admin.css + seat map styles
 
 // ------------------------------------------------------------------
-// JSON API
+// JSON API: theatres and screens
 // ------------------------------------------------------------------
 
 // GET /api/owner/cities
@@ -98,6 +100,54 @@ async function updateSeats(req, res) {
 }
 
 // ------------------------------------------------------------------
+// JSON API: shows
+// ------------------------------------------------------------------
+
+// GET /api/owner/movies   (movies that can be scheduled)
+async function listSchedulableMovies(req, res) {
+  const movies = await scheduleService.getSchedulableMovies();
+  res.status(200).json({ status: 'success', data: { movies } });
+}
+
+// GET /api/owner/theatres/:id/schedule?date=YYYY-MM-DD
+async function getSchedule(req, res) {
+  const schedule = await scheduleService.getSchedule(
+    parseIdParam(req.params.id, 'Theatre'),
+    req.user.id,
+    req.validatedQuery.date
+  );
+  res.status(200).json({ status: 'success', data: schedule });
+}
+
+// POST /api/owner/shows
+async function createShow(req, res) {
+  const show = await scheduleService.createShow(req.user.id, req.body, contextOf(req));
+  res.status(201).json({ status: 'success', data: { show } });
+}
+
+// PATCH /api/owner/shows/:id/reschedule
+async function rescheduleShow(req, res) {
+  const show = await scheduleService.rescheduleShow(
+    req.user.id,
+    parseIdParam(req.params.id, 'Show'),
+    req.body,
+    contextOf(req)
+  );
+  res.status(200).json({ status: 'success', data: { show } });
+}
+
+// POST /api/owner/shows/:id/cancel
+async function cancelShow(req, res) {
+  const show = await scheduleService.cancelShow(
+    req.user.id,
+    parseIdParam(req.params.id, 'Show'),
+    req.body.reason,
+    contextOf(req)
+  );
+  res.status(200).json({ status: 'success', data: { show } });
+}
+
+// ------------------------------------------------------------------
 // Pages
 // ------------------------------------------------------------------
 
@@ -176,6 +226,28 @@ async function screenPage(req, res) {
   });
 }
 
+// GET /owner/theatres/:id/schedule?date=YYYY-MM-DD
+async function schedulePage(req, res) {
+  const theatreId = parseIdParam(req.params.id, 'Theatre');
+
+  const [schedule, movies, options] = await Promise.all([
+    scheduleService.getSchedule(theatreId, req.user.id, req.validatedQuery.date),
+    scheduleService.getSchedulableMovies(),
+    ownerTheatreService.getFormOptions(),
+  ]);
+
+  res.render('owner/schedule', {
+    title: `Schedule | ${schedule.theatre.name} | CineReserve`,
+    extraCss: OWNER_CSS,
+    schedule,
+    movies,
+    categories: options.categories,
+    prevDate: addDays(schedule.date, -1),
+    nextDate: addDays(schedule.date, 1),
+    formatTime: formatIstTime,
+  });
+}
+
 module.exports = {
   listCities,
   listTheatres,
@@ -187,10 +259,16 @@ module.exports = {
   updateScreen,
   regenerateLayout,
   updateSeats,
+  listSchedulableMovies,
+  getSchedule,
+  createShow,
+  rescheduleShow,
+  cancelShow,
   dashboardPage,
   newTheatrePage,
   theatrePage,
   editTheatrePage,
   newScreenPage,
   screenPage,
+  schedulePage,
 };

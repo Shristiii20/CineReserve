@@ -1,0 +1,194 @@
+<%- include('../partials/head') %>
+
+<main class="container stack">
+  <div>
+    <p><a class="muted" href="/owner/theatres/<%= schedule.theatre.id %>">← <%= schedule.theatre.name %></a></p>
+    <h1>Schedule</h1>
+    <p class="muted">
+      <%= new Date(schedule.date + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }) %>
+      · all times are India time
+    </p>
+  </div>
+
+  <div class="actions" style="margin-top: 0;">
+    <a class="btn btn-outline btn-small" href="?date=<%= prevDate %>">← Previous day</a>
+    <form class="filters" method="get" style="margin: 0;">
+      <input type="date" name="date" value="<%= schedule.date %>" aria-label="Date">
+      <button class="btn btn-small" type="submit">Go</button>
+    </form>
+    <a class="btn btn-outline btn-small" href="?date=<%= nextDate %>">Next day →</a>
+  </div>
+
+  <div class="form-error" id="schedule-message" role="alert" hidden></div>
+
+  <% var activeScreens = schedule.screens.filter(function (s) { return s.isActive && s.capacity > 0; }); %>
+
+  <!-- ===== Create a show ===== -->
+  <% if (schedule.theatre.approvalStatus !== 'APPROVED') { %>
+    <div class="notice">
+      <strong>This theatre isn't approved yet.</strong> You can look around, but shows can only be scheduled once an
+      administrator approves it.
+    </div>
+  <% } else if (activeScreens.length === 0) { %>
+    <div class="notice">Add an active screen with a seat layout first, then you can schedule shows on it.</div>
+  <% } else { %>
+    <section class="panel">
+      <h2>Schedule a show</h2>
+
+      <form id="show-form"
+            data-theatre-id="<%= schedule.theatre.id %>"
+            data-movies="<%= JSON.stringify(movies) %>" novalidate>
+        <div class="form-error" role="alert" hidden></div>
+
+        <div class="form-grid">
+          <div>
+            <label for="screenId">Screen</label>
+            <select id="screenId" name="screenId">
+              <% activeScreens.forEach(function (screen) { %>
+                <option value="<%= screen.id %>" data-cleaning="<%= screen.cleaningMinutes %>">
+                  <%= screen.name %> (<%= screen.format.replace('_', ' ') %>, <%= screen.capacity %> seats)
+                </option>
+              <% }) %>
+            </select>
+            <p class="field-error" data-error-for="screenId"></p>
+          </div>
+
+          <div>
+            <label for="movieId">Movie</label>
+            <select id="movieId" name="movieId">
+              <% movies.forEach(function (movie) { %>
+                <option value="<%= movie.id %>"><%= movie.title %> (<%= movie.durationMinutes %> min)</option>
+              <% }) %>
+            </select>
+            <p class="field-error" data-error-for="movieId"></p>
+          </div>
+
+          <div>
+            <label for="language">Language</label>
+            <select id="language" name="language"></select>
+            <p class="field-error" data-error-for="language"></p>
+          </div>
+
+          <div>
+            <label for="intervalMinutes">Interval (minutes)</label>
+            <input type="number" id="intervalMinutes" name="intervalMinutes" min="0" max="60" value="15">
+            <p class="field-error" data-error-for="intervalMinutes"></p>
+          </div>
+
+          <div>
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" value="<%= schedule.date %>">
+            <p class="field-error" data-error-for="date"></p>
+          </div>
+
+          <div>
+            <label for="time">Start time</label>
+            <input type="time" id="time" name="time" value="10:00">
+            <p class="field-error" data-error-for="time"></p>
+          </div>
+
+          <div class="full">
+            <p class="muted small" id="show-summary"></p>
+          </div>
+
+          <div class="full">
+            <label>Ticket prices in ₹ (leave blank to use the standard price)</label>
+            <div class="form-grid" style="margin-top: 0.25rem;">
+              <% categories.forEach(function (category) { %>
+                <div>
+                  <label for="price-<%= category.id %>" style="font-weight: 400;"><%= category.name %> <span class="muted small">(standard ₹<%= category.basePricePaise / 100 %>)</span></label>
+                  <input type="number" id="price-<%= category.id %>" min="1" max="10000" step="0.01"
+                         data-price-category="<%= category.name %>" placeholder="<%= category.basePricePaise / 100 %>">
+                </div>
+              <% }) %>
+            </div>
+            <p class="field-error" data-error-for="prices"></p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" type="submit">Schedule show</button>
+        </div>
+      </form>
+    </section>
+  <% } %>
+
+  <!-- ===== Day view, one block per screen ===== -->
+  <section>
+    <h2>Shows on this day</h2>
+
+    <% if (schedule.screens.length === 0) { %>
+      <p class="muted">This theatre has no screens yet.</p>
+    <% } %>
+
+    <% schedule.screens.forEach(function (screen) { %>
+      <div class="screen-schedule">
+        <h3>
+          <%= screen.name %>
+          <span class="muted small"><%= screen.format.replace('_', ' ') %> · <%= screen.capacity %> seats · cleaning <%= screen.cleaningMinutes %> min</span>
+          <% if (!screen.isActive) { %><span class="pill pill-rejected">INACTIVE</span><% } %>
+        </h3>
+
+        <!-- 24-hour timeline: each coloured block is a show, hatched part is interval + cleaning -->
+        <div class="timeline-axis" aria-hidden="true">
+          <% for (var hour = 0; hour < 24; hour += 3) { %>
+            <span style="left: <%= (hour / 24 * 100).toFixed(2) %>%"><%= String(hour).padStart(2, '0') %>:00</span>
+          <% } %>
+        </div>
+        <div class="timeline" role="img" aria-label="Timeline of shows on <%= screen.name %>">
+          <% screen.shows.forEach(function (show) { %>
+            <div class="tl-show <%= show.status === 'CANCELLED' ? 'cancelled' : '' %>"
+                 style="left: <%= show.timeline.show.left %>%; width: <%= show.timeline.show.width %>%;"
+                 title="<%= show.movieTitle %> · <%= formatTime(show.startTime) %> to <%= formatTime(show.endTime) %>">
+              <%= show.movieTitle %>
+            </div>
+            <% if (show.status !== 'CANCELLED' && show.timeline.buffer.width > 0) { %>
+              <div class="tl-buffer"
+                   style="left: <%= show.timeline.buffer.left %>%; width: <%= show.timeline.buffer.width %>%;"
+                   title="Interval and cleaning until <%= formatTime(show.blockedUntil) %>"></div>
+            <% } %>
+          <% }) %>
+        </div>
+        <p class="timeline-legend">
+          <span><span class="swatch show"></span> Show</span>
+          <span><span class="swatch buffer"></span> Interval + cleaning (screen unavailable)</span>
+        </p>
+
+        <% if (screen.shows.length > 0) { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Time</th><th>Movie</th><th>Language</th><th>Status</th><th>Seats (free / held / sold)</th><th>Screen free at</th><th></th></tr>
+              </thead>
+              <tbody>
+                <% screen.shows.forEach(function (show) { %>
+                  <tr>
+                    <td class="mono"><%= formatTime(show.startTime) %> to <%= formatTime(show.endTime) %></td>
+                    <td><%= show.movieTitle %></td>
+                    <td><%= show.language %></td>
+                    <td><span class="pill pill-<%= show.status.toLowerCase() %>"><%= show.status %></span></td>
+                    <td class="mono"><%= show.seats.available %> / <%= show.seats.held %> / <%= show.seats.booked %></td>
+                    <td class="mono"><%= formatTime(show.blockedUntil) %></td>
+                    <td class="actions-cell">
+                      <% if (show.status === 'SCHEDULED') { %>
+                        <button type="button" class="link-button js-reschedule"
+                                data-id="<%= show.id %>" data-title="<%= show.movieTitle %>" data-current="<%= show.startLocal %>">Reschedule</button>
+                        <button type="button" class="link-button danger js-cancel-show"
+                                data-id="<%= show.id %>" data-title="<%= show.movieTitle %>">Cancel</button>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="muted small">No shows on this screen today.</p>
+        <% } %>
+      </div>
+    <% }) %>
+  </section>
+</main>
+
+<script src="/js/schedule.js"></script>
+<%- include('../partials/foot') %>

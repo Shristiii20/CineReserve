@@ -5,7 +5,10 @@
     <p><a class="muted" href="/owner">← My theatres</a></p>
     <div class="section-header">
       <h1><%= theatre.name %></h1>
-      <a class="btn btn-outline btn-small" href="/owner/theatres/<%= theatre.id %>/edit">Edit details</a>
+      <div class="actions" style="margin-top: 0;">
+        <a class="btn btn-small" href="/owner/theatres/<%= theatre.id %>/schedule">📅 Schedule</a>
+        <a class="btn btn-outline btn-small" href="/owner/theatres/<%= theatre.id %>/edit">Edit details</a>
+      </div>
     </div>
   </div>
 
