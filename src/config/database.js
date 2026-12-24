@@ -12,7 +12,7 @@ const pool = new Pool({
   database: config.db.database,
   user: config.db.user,
   password: config.db.password,
-  max: 20,                        // max simultaneous connections in the pool
+  max: config.db.poolMax,         // max simultaneous connections in the pool (DB_POOL_MAX)
   idleTimeoutMillis: 30000,       // close a connection idle for 30s
   connectionTimeoutMillis: 5000,  // fail if no connection is available within 5s
 });
@@ -42,7 +42,7 @@ function query(text, params) {
  * - callback resolves  -> COMMIT
  * - callback throws    -> ROLLBACK and the error is re-thrown
  *
- * The seat-booking engine will be built on this helper.
+ * The seat-booking engine is built on this helper.
  */
 async function withTransaction(callback) {
   const client = await pool.connect();

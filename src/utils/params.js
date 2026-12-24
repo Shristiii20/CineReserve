@@ -1,8 +1,10 @@
 // Validates ids that come from URLs such as /api/movies/:id.
-// Anything that isn't plain digits is treated as "not found" rather than sent to the database.
+// Anything that isn't the expected shape is treated as "not found" rather than being sent
+// to the database.
 
 const AppError = require('./AppError');
 
+// Numeric ids (BIGINT columns).
 function parseIdParam(value, label = 'Resource') {
   if (typeof value !== 'string' || !/^\d{1,18}$/.test(value)) {
     throw new AppError(`${label} not found.`, 404);
@@ -10,4 +12,13 @@ function parseIdParam(value, label = 'Resource') {
   return value;
 }
 
-module.exports = { parseIdParam };
+// UUID ids (seat holds).
+function parseUuidParam(value, label = 'Resource') {
+  const pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (typeof value !== 'string' || !pattern.test(value)) {
+    throw new AppError(`${label} not found.`, 404);
+  }
+  return value.toLowerCase();
+}
+
+module.exports = { parseIdParam, parseUuidParam };
