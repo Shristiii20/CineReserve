@@ -9,6 +9,8 @@ const { adminListMoviesSchema, adminListTheatresSchema } = require('../validator
 const { scheduleQuerySchema } = require('../validators/showValidator');
 const accountController = require('../controllers/accountController');
 const movieController = require('../controllers/movieController');
+const reservationController = require('../controllers/reservationController');
+const bookingController = require('../controllers/bookingController');
 const adminController = require('../controllers/adminController');
 const ownerController = require('../controllers/ownerController');
 const { safeRedirectPath } = require('../utils/safeRedirect');
@@ -20,6 +22,12 @@ router.get('/', movieController.homePage);
 router.get('/movies', validateQuery(listMoviesSchema), movieController.moviesPage);
 router.get('/movies/:id', movieController.movieDetailPage);
 router.get('/watchlist', requirePageLogin, movieController.watchlistPage);
+
+// ----- Booking -----
+router.get('/shows/:id', reservationController.seatPage);
+router.get('/checkout/:holdId', requirePageLogin, bookingController.checkoutPage);
+router.get('/bookings', requirePageLogin, bookingController.historyPage);
+router.get('/bookings/:reference', requirePageLogin, bookingController.detailPage);
 
 // ----- Admin pages -----
 // Not logged in -> redirected to /login. Logged in but not an admin -> 403 error page.

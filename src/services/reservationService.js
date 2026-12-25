@@ -15,8 +15,8 @@
 //     (Check-then-update without a lock is the classic race condition.)
 //
 //  3. ONE LOCK ORDER. Every transaction locks seat rows in ascending id order, whatever
-//     order the user clicked them in. Two transactions can therefore never each hold a
-//     row the other needs: no deadlocks.
+//     order the user clicked them in, and always locks  seats -> hold -> booking.
+//     Two transactions can therefore never each hold a row the other needs: no deadlocks.
 //
 //  4. THE DATABASE CLOCK. Expiry is judged with the database's own clock after the locks
 //     are held, not with the (possibly skewed or stale) app clock.
@@ -32,6 +32,7 @@ const { CHANNEL_POLICIES } = require('../config/reservationPolicy');
 const { uniqueIds, sortIds } = require('../utils/ids');
 const inventory = require('../repositories/seatInventoryRepository');
 const holdRepository = require('../repositories/holdRepository');
+const bookingRepository = require('../repositories/bookingRepository');
 const outbox = require('../repositories/outboxRepository');
 
 const unprocessable = (message) => new AppError(message, 422, [{ field: 'showSeatIds', message }]);
@@ -132,6 +133,21 @@ async function holdSeats({ showId, showSeatIds, userId, channel = 'ONLINE', ttlS
         throw unprocessable('Some of those seats do not belong to this show.');
       }
 
+      // A hold that already has a booking waiting for payment is not silently replaced:
+      // the customer might be paying for it right now (in another tab, or in the payment
+      // window). They must finish or cancel that booking first.
+      if (previous) {
+        const pending = await bookingRepository.findPendingByHold(previous.id, client);
+        if (pending) {
+          throw new AppError(
+            `You have a booking awaiting payment (${pending.reference}). Complete or cancel it before choosing other seats.`,
+            409,
+            null,
+            'BOOKING_IN_PROGRESS'
+          );
+        }
+      }
+
       // 5. With the locks held, ask the database what time it is and check every seat.
       const now = await inventory.databaseNow(client);
       const requestedSeats = requestedIds.map((id) => lockedById.get(id));
@@ -143,12 +159,15 @@ async function holdSeats({ showId, showSeatIds, userId, channel = 'ONLINE', ttlS
       // 6. Create the new hold and claim the seats. The price on each row is frozen from
       //    now until the hold ends, because the row is HELD and nobody else may change it.
       const expiresAt = new Date(now.getTime() + ttlSeconds * 1000);
+      
+
       let freedIds = [];
       if (previous) {
         freedIds = await inventory.freeSeatsOfHold(previous.id, requestedIds, client);
         await holdRepository.setStatusIfActive(previous.id, 'RELEASED', client);
       }
       const newHoldId = await holdRepository.insertHold({ userId, showId, channel, expiresAt }, client);
+
       await inventory.markHeld(requestedIds, newHoldId, expiresAt, client);
 
       // 7. Tell the world, atomically with the change (published to browsers in V2).
@@ -191,11 +210,14 @@ async function holdSeats({ showId, showSeatIds, userId, channel = 'ONLINE', ttlS
 // ----------------------------------------------------------------------
 
 // Ends a hold (as RELEASED by its owner, or EXPIRED by the sweeper) and frees its seats.
+// Any booking still waiting for payment on that hold ends with it:
+//   expired hold  -> booking EXPIRED        released hold -> booking FAILED (abandoned)
+//
 // Runs inside the caller's transaction. Returns null when there was nothing to do, which
 // makes releasing IDEMPOTENT: doing it twice is harmless.
 //
-// LOCK ORDER: seat rows first (ascending id), THEN the hold row. holdSeats() also touches
-// seats before it updates an old hold, so the two can never deadlock each other.
+// LOCK ORDER: seat rows first (ascending id), THEN the hold row, THEN the booking.
+// holdSeats() and confirmBooking() use the same order, so none of them can deadlock another.
 async function releaseInternal(client, holdId, finalStatus, reason) {
   const seatIds = sortIds(await holdRepository.listHoldSeatIds(holdId, client));
   if (seatIds.length > 0) {
@@ -209,6 +231,7 @@ async function releaseInternal(client, holdId, finalStatus, reason) {
 
   const freedIds = await inventory.freeSeatsOfHold(holdId, [], client);
   await holdRepository.setStatusIfActive(holdId, finalStatus, client);
+  await bookingRepository.markEndedByHold(holdId, finalStatus === 'EXPIRED' ? 'EXPIRED' : 'FAILED', client);
 
   if (freedIds.length > 0) {
     await outbox.add(
@@ -258,4 +281,11 @@ async function expireDueHolds(batchSize = 100) {
   return expired;
 }
 
-module.exports = { holdSeats, getHold, releaseHold, expireDueHolds };
+module.exports = {
+  holdSeats,
+  getHold,
+  releaseHold,
+  expireDueHolds,
+  // For the booking service, which must end a hold inside ITS OWN transaction.
+  releaseHoldInTransaction: releaseInternal,
+};

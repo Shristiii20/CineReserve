@@ -1,0 +1,53 @@
+<%- include('../partials/head') %>
+
+<main class="container medium stack">
+  <div>
+    <p><a class="muted" href="/bookings">← My bookings</a></p>
+    <h1>Booking <span class="reference"><%= booking.reference %></span></h1>
+  </div>
+
+  <% if (justConfirmed && booking.status === 'CONFIRMED') { %>
+    <div class="form-success">🎉 Your booking is confirmed. See you at the movies!</div>
+  <% } %>
+
+  <section class="panel">
+    <p><span class="pill pill-<%= booking.status.toLowerCase() %>"><%= booking.status.replace('_', ' ') %></span></p>
+
+    <h2 style="margin-top: 1rem;"><%= booking.show.movie.title %></h2>
+    <p class="muted">
+      <%= booking.show.language %> · <%= booking.show.screen.format.replace('_', ' ') %> ·
+      <%= booking.show.screen.name %><br>
+      <%= booking.show.theatre.name %>, <%= booking.show.theatre.address %>, <%= booking.show.theatre.city %><br>
+      <strong style="color: var(--text);"><%= formatDateTime(booking.show.startTime) %></strong>
+    </p>
+
+    <ul class="line-items">
+      <% booking.seats.forEach(function (seat) { %>
+        <li><span><%= seat.label %> <span class="muted small">(<%= seat.category %>)</span></span><span class="mono"><%= formatRupees(seat.pricePaise) %></span></li>
+      <% }) %>
+    </ul>
+    <div class="total-row"><span>Total</span><span class="mono"><%= formatRupees(booking.totalPaise) %></span></div>
+
+    <dl class="details" style="margin-top: 1.25rem;">
+      <dt>Booked</dt>
+      <dd><%= formatDateTime(booking.createdAt) %></dd>
+
+      <% if (booking.payment) { %>
+        <dt>Payment</dt>
+        <dd><%= booking.payment.status %> via <%= booking.payment.gateway %> · <%= formatDateTime(booking.payment.paidAt) %></dd>
+      <% } %>
+    </dl>
+
+    <% if (booking.status === 'PAYMENT_PENDING') { %>
+      <div class="actions">
+        <a class="btn" href="/checkout/<%= booking.holdId %>">Continue to payment (<%= Math.floor(booking.remainingSeconds / 60) %> min left)</a>
+      </div>
+    <% } %>
+  </section>
+
+  <% if (booking.status === 'CONFIRMED') { %>
+    <p class="muted small">Your QR ticket and e-mail confirmation arrive with the ticketing module.</p>
+  <% } %>
+</main>
+
+<%- include('../partials/foot') %>

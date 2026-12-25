@@ -31,6 +31,7 @@
     <nav class="nav-links">
       <a href="/movies">Movies</a>
       <% if (locals.currentUser) { %>
+        <a href="/bookings">My bookings</a>
         <a href="/watchlist">Watchlist</a>
         <% if (currentUser.role === 'THEATRE_OWNER') { %>
           <a href="/owner">My theatres</a>

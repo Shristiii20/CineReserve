@@ -1,0 +1,99 @@
+<%- include('../partials/head') %>
+
+<%
+  // Which of the three situations are we in?
+  //   A) seats held, no booking yet          -> "Proceed to payment"
+  //   B) booking waiting for payment         -> "Pay"
+  //   C) the hold or booking has ended       -> "Choose seats again"
+  var live = booking ? booking.status === 'PAYMENT_PENDING' : hold.status === 'ACTIVE';
+  var seatList = booking ? booking.seats : hold.seats;
+  var total = booking ? booking.totalPaise : hold.totalPaise;
+  var remaining = booking ? booking.remainingSeconds : hold.remainingSeconds;
+  var minutes = Math.floor(remaining / 60);
+  var seconds = String(remaining % 60).padStart(2, '0');
+%>
+
+<main class="container medium stack">
+  <div>
+    <p><a class="muted" href="/shows/<%= show.id %>">← Back to seat map</a></p>
+    <h1>Checkout</h1>
+    <p class="muted">
+      <strong style="color: var(--text);"><%= show.movie.title %></strong> · <%= show.language %> ·
+      <%= show.theatre.name %> · <%= show.screen.name %> · <%= formatDateTime(show.startTime) %>
+    </p>
+  </div>
+
+  <div class="form-error" id="checkout-message" role="alert" hidden></div>
+
+  <section class="panel" id="checkout"
+           data-hold-id="<%= hold.id %>"
+           data-show-id="<%= show.id %>"
+           data-booking-reference="<%= booking ? booking.reference : '' %>">
+
+    <% if (!live) { %>
+
+      <h2>This reservation has ended</h2>
+      <p class="muted">
+        <% if (booking && booking.status === 'EXPIRED') { %>
+          Your time ran out, so the seats were released.
+        <% } else if (booking && booking.status === 'FAILED') { %>
+          This booking was cancelled before payment.
+        <% } else { %>
+          The seats were released (the time ran out, or you released them).
+        <% } %>
+      </p>
+      <div class="actions">
+        <a class="btn" href="/shows/<%= show.id %>">Choose seats again</a>
+      </div>
+
+    <% } else { %>
+
+      <div class="checkout-grid">
+        <div>
+          <p class="muted small">Time left to complete your booking</p>
+          <div class="countdown" id="countdown" data-remaining="<%= remaining %>"><%= minutes %>:<%= seconds %></div>
+          <p class="muted small">Your seats are held for you until the timer ends. Prices are locked.</p>
+        </div>
+
+        <div>
+          <% if (booking) { %>
+            <p class="muted small">Booking reference</p>
+            <p class="reference"><%= booking.reference %></p>
+            <p class="muted small">Awaiting payment</p>
+          <% } else { %>
+            <p class="muted small">Your seats</p>
+          <% } %>
+          <ul class="line-items">
+            <% seatList.forEach(function (seat) { %>
+              <li><span><%= seat.label %> <span class="muted small">(<%= seat.category %>)</span></span><span class="mono"><%= formatRupees(seat.pricePaise) %></span></li>
+            <% }) %>
+          </ul>
+          <div class="total-row"><span>Total</span><span class="mono"><%= formatRupees(total) %></span></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <% if (!booking) { %>
+          <button type="button" class="btn" data-action="create-booking">Proceed to payment</button>
+          <button type="button" class="btn btn-outline" data-action="release">Release seats</button>
+        <% } else if (devPayment) { %>
+          <button type="button" class="btn" data-action="pay">Pay <%= formatRupees(total) %> (test mode)</button>
+          <button type="button" class="btn btn-outline" data-action="release">Cancel and release seats</button>
+        <% } else { %>
+          <button type="button" class="btn btn-outline" data-action="release">Cancel and release seats</button>
+        <% } %>
+      </div>
+
+      <% if (booking && devPayment) { %>
+        <p class="muted small">
+          Test mode: no real money moves. The real payment gateway is added in the next module, and it will
+          confirm bookings through exactly the same server function this button uses.
+        </p>
+      <% } %>
+
+    <% } %>
+  </section>
+</main>
+
+<script src="/js/checkout.js"></script>
+<%- include('../partials/foot') %>

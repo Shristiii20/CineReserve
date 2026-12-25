@@ -1,0 +1,37 @@
+<%- include('../partials/head') %>
+
+<main class="container medium">
+  <h1>My bookings</h1>
+
+  <% function bookingCard(booking) { %>
+    <a class="booking-card" href="/bookings/<%= booking.reference %>">
+      <div>
+        <h3><%= booking.movieTitle %></h3>
+        <p class="muted small"><%= booking.theatreName %> · <%= booking.screenName %> · <%= formatDateTime(booking.startTime) %></p>
+        <p class="muted small"><%= booking.seatCount %> seat<%= booking.seatCount === 1 ? '' : 's' %> · <span class="mono"><%= booking.reference %></span></p>
+      </div>
+      <div style="text-align: right;">
+        <span class="pill pill-<%= booking.status.toLowerCase() %>"><%= booking.status.replace('_', ' ') %></span>
+        <p class="mono" style="margin-top: 0.4rem;"><%= formatRupees(booking.totalPaise) %></p>
+      </div>
+    </a>
+  <% } %>
+
+  <section class="section">
+    <h2>Upcoming</h2>
+    <% if (upcoming.length === 0) { %>
+      <p class="muted">Nothing booked yet. <a style="color: var(--secondary);" href="/movies">Find a movie</a>.</p>
+    <% } %>
+    <% upcoming.forEach(bookingCard) %>
+  </section>
+
+  <section class="section">
+    <h2>Past and ended</h2>
+    <% if (past.length === 0) { %>
+      <p class="muted">No past bookings.</p>
+    <% } %>
+    <% past.forEach(bookingCard) %>
+  </section>
+</main>
+
+<%- include('../partials/foot') %>

@@ -21,4 +21,13 @@ function parseUuidParam(value, label = 'Resource') {
   return value.toLowerCase();
 }
 
-module.exports = { parseIdParam, parseUuidParam };
+// Booking references such as CR-7K2M9QX4 (the customer-facing id of a booking).
+function parseReferenceParam(value) {
+  const reference = typeof value === 'string' ? value.toUpperCase() : '';
+  if (!/^CR-[A-Z0-9]{8}$/.test(reference)) {
+    throw new AppError('Booking not found.', 404);
+  }
+  return reference;
+}
+
+module.exports = { parseIdParam, parseUuidParam, parseReferenceParam };

@@ -9,6 +9,7 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 
 const config = require('./config/environment');
+const { formatRupees, formatDateTime } = require('./utils/format');
 const healthRoutes = require('./routes/healthRoutes');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
@@ -16,6 +17,7 @@ const movieRoutes = require('./routes/movieRoutes');
 const watchlistRoutes = require('./routes/watchlistRoutes');
 const showRoutes = require('./routes/showRoutes');
 const holdRoutes = require('./routes/holdRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
 const ownerRoutes = require('./routes/ownerRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const pageRoutes = require('./routes/pageRoutes');
@@ -27,6 +29,10 @@ const app = express();
 // ---------- View engine (EJS) ----------
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
+
+// Helpers available inside every EJS template.
+app.locals.formatRupees = formatRupees;       // 25000 (paise) -> "₹250"
+app.locals.formatDateTime = formatDateTime;   // Date -> "Fri, 25 Dec, 6:00 pm" (India time)
 
 // ---------- Security headers ----------
 // CSP allows our own files plus Google Fonts and jsDelivr (Bootstrap CDN, used later).
@@ -75,6 +81,7 @@ app.use('/api/movies', movieRoutes);
 app.use('/api/watchlist', watchlistRoutes);
 app.use('/api/shows', showRoutes);
 app.use('/api/holds', holdRoutes);
+app.use('/api/bookings', bookingRoutes);
 app.use('/api/owner', ownerRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/', pageRoutes);

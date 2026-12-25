@@ -1,0 +1,46 @@
+<%- include('../partials/head') %>
+
+<main class="container">
+  <p><a class="muted" href="/movies/<%= show.movie.id %>">← <%= show.movie.title %></a></p>
+  <h1>Select your seats</h1>
+  <p class="muted">
+    <strong style="color: var(--text);"><%= show.movie.title %></strong>
+    · <%= show.language %> · <%= show.screen.format.replace('_', ' ') %><br>
+    <%= show.theatre.name %>, <%= show.theatre.city %> · <%= show.screen.name %> · <%= formatDateTime(show.startTime) %>
+  </p>
+
+  <div id="picker"
+       data-show-id="<%= show.id %>"
+       data-logged-in="<%= locals.currentUser ? 'true' : 'false' %>"
+       data-login-url="/login?next=<%= encodeURIComponent('/shows/' + show.id) %>">
+
+    <div class="notice" id="hold-banner" hidden></div>
+    <div class="form-error" id="picker-message" role="alert" hidden></div>
+
+    <div class="legend">
+      <span><span class="swatch s-available"></span> Available</span>
+      <span><span class="swatch s-selected"></span> Your selection</span>
+      <span><span class="swatch s-held"></span> Held by someone</span>
+      <span><span class="swatch s-booked"></span> Sold</span>
+      <span><span class="swatch s-blocked"></span> Unavailable</span>
+      <span><span class="swatch s-accessible"></span> ♿ Accessible</span>
+    </div>
+    <p class="muted small" id="price-tiers"></p>
+
+    <div id="seat-picker" class="picker"><p class="muted">Loading seats…</p></div>
+  </div>
+</main>
+
+<div class="selection-bar">
+  <div class="labels">
+    <strong id="selection-count">No seats selected</strong>
+    <span class="muted small" id="selection-labels"></span>
+  </div>
+  <div class="total">
+    <span class="mono" id="selection-total"></span>
+    <button type="button" class="btn" id="continue-btn" disabled>Continue</button>
+  </div>
+</div>
+
+<script src="/js/seat-picker.js"></script>
+<%- include('../partials/foot') %>
